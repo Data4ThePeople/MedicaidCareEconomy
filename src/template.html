@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medicaid-funded care and state job growth</title>
+<meta name="description" content="The share of each state's job growth that came from 11 care industries where Medicaid is a major source of payment, by quarter.">
+<style>
+/* ==== d4tp_chart.css (pasted from ~/.claude/d4tp-process; do not edit here) ==== */
+/*__D4CSS__*/
+/* ==== this page ==== */
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #fff; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 10px; --hatch: 0; }
+.d4-controls { gap: 8px 14px; }
+.when { display: flex; align-items: center; gap: 12px; flex: 1 1 320px; min-width: 0; }
+.when input { flex: 1 1 90px; min-width: 60px; height: 32px; margin: 0; accent-color: var(--d4-accent); cursor: pointer; }
+.when output { white-space: nowrap; font-weight: 600; }
+#play { min-width: 48px; text-align: left; }
+.key { display: grid; grid-template-columns: repeat(9, 1fr); gap: 0 2px; font-size: 13px; line-height: 1.25; color: var(--d4-text-muted); }
+.key svg { display: block; width: 100%; height: 14px; }
+.key span { padding-top: 3px; }
+.key b { display: block; font-weight: 600; color: var(--d4-text); }
+.mapbox { position: relative; }
+svg.chart { display: block; width: 100%; }
+.st { stroke: #fff; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ink { pointer-events: none; }
+#ring { fill: none; stroke: var(--d4-s2); stroke-width: 3; vector-effect: non-scaling-stroke; pointer-events: none; }
+.panel { border-top: 1px solid var(--d4-grid); padding-top: 8px; display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 4px 28px; font-size: 15px; }
+.panel h2 { margin: 0; font: 700 17px/1.3 var(--d4-font-body); }
+.panel p { margin: 2px 0 0; }
+.panel .mut { color: var(--d4-text-muted); font-size: 14px; }
+.sum { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; margin-top: 4px; }
+.sum span:nth-child(even) { text-align: right; font-weight: 600; }
+.sum .tot { border-top: 1px solid var(--d4-border-strong); }
+.trend svg { display: block; width: 100%; height: 136px; }
+#group { flex: 0 1 auto; min-width: 0; } #state { min-width: 0; }
+.trend .d4-legend { gap: 0 16px; font-size: 14px; }
+.d4-tooltip .big { font-weight: 700; }
+.d4-footer { border-top: 1px solid var(--d4-grid); padding-top: 6px; }
+.page-only { display: none; }
+html:not(.embed) .page-only { display: block; }
+.caption { margin: 2px 0 0; font-size: 14px; font-style: italic; color: var(--d4-text-muted); }
+.tblwrap { max-height: 420px; overflow: auto; border: 1px solid var(--d4-grid); }
+html.embed, html.embed body { height: 100%; overflow: hidden; }
+html.embed .wrap { height: 100%; max-width: none; gap: 8px; }
+html.embed .mapbox { flex: 1 1 auto; min-height: 0; }
+html.embed svg.chart { height: 100%; }
+@container (max-width: 699px) {
+  .panel { grid-template-columns: 1fr; font-size: 14px; }
+  .trend svg { height: 104px; }
+  .key { font-size: 13px; grid-template-columns: repeat(7, 1fr); }
+  .key .wide { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; margin-top: 3px; }
+  .key .wide svg { width: 40px; flex: none; } .key .wide span { padding: 0; } .key .wide b { display: inline; }
+  .panel h2 { font-size: 16px; }
+}
+@container (max-width: 599px) { .wrap { padding: 16px; } .d4-controls { gap: 8px; } .d4-controls #group, .d4-controls #state { flex: 1 1 42%; width: 0; } }
+</style>
+</head>
+<body>
+<div class="wrap d4-viz" id="wrap">
+  <header class="page-only">
+    <p class="d4-kicker">Medicaid-funded care and state job growth</p>
+    <p class="caption">The share of each state's job growth that came from 11 care industries where Medicaid is a major source of payment.</p>
+  </header>
+  <div class="d4-controls">
+    <select class="d4-menu" id="group" aria-label="Care industries"></select>
+    <div class="d4-seg" role="radiogroup" aria-label="Length of the window">
+      <label><input type="radio" name="years" value="1" checked>1 year</label><label><input type="radio" name="years" value="2">2 years</label><label><input type="radio" name="years" value="3">3 years</label>
+    </div>
+    <div class="when">
+      <button class="d4-button" id="play">Play</button>
+      <input type="range" id="end" step="1" aria-label="Last quarter of the window">
+      <output id="span" for="end"></output>
+    </div>
+  </div>
+  <div class="key" id="key"></div>
+  <div class="mapbox" id="mapbox">
+    <svg class="chart" id="chart" role="img" tabindex="0" aria-labelledby="chart-desc"></svg>
+    <p id="chart-desc" hidden></p>
+    <div class="d4-tooltip" id="tip" role="status"></div>
+  </div>
+  <div class="panel">
+    <div id="facts" aria-live="polite"></div>
+    <div class="trend"><ul class="d4-legend" id="tlegend"></ul><svg id="trend" role="img" aria-label=""></svg></div>
+  </div>
+  <p class="d4-footer" id="footer">
+    <span>Built by <b>Data 4 The People</b>. Source: BLS. Data through <span id="through"></span>.</span>
+    <button class="d4-disclose" id="notes-btn" aria-expanded="false" aria-controls="notes">Notes and disclaimers</button>
+  </p>
+  <div class="d4-notes" id="notes" hidden>
+    <p><strong>What the color shows.</strong> The change in care jobs divided by the change in all jobs in the state, from a quarter to the same
+    quarter one, two or three years later. The steps are the same for every view.</p>
+    <p><strong>Care jobs.</strong> Private-sector jobs in 11 industries where Medicaid is a major source of payment. This is our definition. BLS has no
+    official group for it, and these industries are also paid by Medicare, private insurance and families.</p>
+    <p><strong>The 30% line.</strong> We mark 30% as critical reliance, based on studies of regions that depend on one industry. Those studies use 25% to 35%.</p>
+    <p><strong>Hidden counts.</strong> BLS hides an industry's count in a state when it could identify an employer. We count an industry only if BLS
+    published it at both the start and the end of the window. A hidden industry's jobs are still in the state total, so they fall under "all other jobs." The box
+    for each state says when an industry is left out, and those results are less certain.</p>
+    <p><strong>Two surveys.</strong> Care jobs come from a near-complete count of payrolls (QCEW). All jobs come from a monthly survey (CES), which
+    includes government jobs and is revised each year. The newest quarters are preliminary.</p>
+    <p><strong>Sources.</strong> Bureau of Labor Statistics (BLS), Quarterly Census of Employment and Wages and State and Area Employment, not seasonally adjusted.</p>
+    <p>With the map selected, the arrow keys move through the states in alphabetical order. <a href="https://www.data4thepeople.com/p/medicaid-care-economy-viz" target="_blank" rel="noopener">How we built this</a>.</p>
+  </div>
+  <div class="page-only">
+    <details><summary>Show the numbers as a table</summary><div class="tblwrap"><table id="table"></table></div></details>
+  </div>
+</div>
+<script>
+const DATA = __DATA__;
+(function () {
+  'use strict';
+  const framed = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+  if (framed) document.documentElement.classList.add('embed');
+  const $ = id => document.getElementById(id), wrap = $('wrap'), box = $('mapbox'), svg = $('chart'), tip = $('tip'), NS = 'http://www.w3.org/2000/svg';
+  const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+  const num = v => Math.abs(v).toLocaleString('en-US'), signed = v => (v > 0 ? '+' : v < 0 ? '−' : '') + num(v), Q = DATA.q, last = Q.length - 1;
+  const lab = q => 'Q' + q[5] + ' ' + q.slice(0, 4), S = DATA.s, GROUPS = Object.keys(DATA.groups), ALL = GROUPS[0];
+  const CUT = [0, .02, .05, .1, .2, .3], FILL = ['#eaf2fa', '#cfe1f3', '#a9cae9', '#7aaddb', '#4587c4', '#0b5cab'], DARK = '#052a4e';
+  const q = new URLSearchParams(location.search), st = { g: GROUPS[+q.get('group') - 1] || ALL, y: [1, 2, 3].includes(+q.get('years')) ? +q.get('years') : 1, e: Q.indexOf((q.get('end') || '').toUpperCase()), s: S.find(s => s.n.toLowerCase() === (q.get('state') || '').toLowerCase()) || null };
+  if (st.e < 0) st.e = last; st.e = Math.max(st.e, st.y * 4);
+  let at = null, timer = 0;
+
+  function calc(s, e, y = st.y, g = st.g) {
+    const b = e - 4 * y; if (b < 0) return null; let d = 0, n = 0, now = 0;
+    for (const i of DATA.groups[g]) { const v = s.c[i]; if (v[e] != null) now += v[e]; if (v[e] != null && v[b] != null) { d += v[e] - v[b]; n++; } }
+    d = Math.round(d); const t = s.t[e] - s.t[b];
+    return { d, t, o: t - d, n, all: DATA.groups[g].length, now, kind: !n ? 'hidden' : d <= 0 ? 'fell' : t <= 0 ? 'only' : d > t ? 'over' : 'share', share: d / t };
+  }
+  const color = r => r.kind === 'hidden' ? '#e3e6e9' : r.kind === 'fell' ? '#fff' : r.kind !== 'share' ? DARK : FILL[CUT.reduce((a, c, i) => r.share >= c ? i : a, 0)];
+  const word = () => st.g === ALL ? 'Care jobs' : 'These jobs', reliant = r => r.kind === 'only' || r.kind === 'over';
+  const head = r => r.kind === 'hidden' ? 'BLS hides these counts' : r.kind === 'fell' ? (r.d ? word() + ' fell' : word() + ' were flat') : r.kind === 'only' ? `${word()} grew; the state ${r.t ? 'lost jobs' : 'was flat'}` : r.kind === 'over' ? 'Over 100% of job growth' : (r.share < .001 ? 'Under 0.1' : (100 * r.share).toFixed(1)) + '% of job growth';
+
+  // map
+  const defs = el('defs', {}, svg);
+  const hatch = (id, angle, stroke, w) => { const p = el('pattern', { id, patternUnits: 'userSpaceOnUse', width: 7, height: 7, patternTransform: `rotate(${angle})` }, defs); el('line', { x1: 0, y1: 0, x2: 0, y2: 7, stroke, 'stroke-width': w }, p); };
+  hatch('h-only', 45, 'rgba(255,255,255,.62)', 2.6); hatch('h-fell', -45, '#8a939d', 2);
+  const VB = [44, 5, 828, 496]; svg.setAttribute('viewBox', VB.join(' '));
+  const land = el('g', {}, svg), ink = el('g', { class: 'ink' }, svg), ring = el('path', { id: 'ring' }, svg);
+  S.forEach(s => { s.el = el('path', { d: s.d, class: 'st' }, land); s.ink = el('path', { d: s.d }, ink); });
+  let scale = 1, off = [0, 0];
+  requestAnimationFrame(() => S.forEach(s => { const parts = s.d.split('M').slice(1).map(p => p.replace('Z', '').split('L').map(c => c.split(' ').map(Number))); const big = parts.sort((a, b) => b.length - a.length)[0]; const xs = big.map(p => p[0]), ys = big.map(p => p[1]); s.x = (Math.min(...xs) + Math.max(...xs)) / 2; s.y = (Math.min(...ys) + Math.max(...ys)) / 2; s.w = Math.max(...xs) - Math.min(...xs); }));
+
+  // key
+  const chip = (fill, h) => `<svg aria-hidden="true"><rect width="100%" height="100%" fill="${fill}"/>${h ? `<rect width="100%" height="100%" fill="url(#${h})" stroke="#8a939d" stroke-width="${h === 'h-fell' ? 1 : 0}"/>` : ''}</svg>`;
+  const steps = ['0–2%', '2–5%', '5–10%', '10–20%', '20–30%', '30–100%'].map((t, i) => `<div>${chip(FILL[i])}<span><b>${t}</b></span></div>`).join('') + `<div>${chip(DARK)}<span><b>Over 100%</b></span></div>`;
+  $('key').innerHTML = steps + `<div class="wide">${chip(DARK, 'h-only')}<span><b>Care grew,</b> state lost jobs</span></div><div class="wide">${chip('#fff', 'h-fell')}<span><b>Care jobs fell</b></span></div>`;
+
+  function fit() {
+    const W = box.clientWidth, H = framed ? Math.max(120, box.clientHeight) : Math.round(Math.min(560, W * VB[3] / VB[2]));
+    svg.setAttribute('width', W); svg.setAttribute('height', H); scale = Math.min(W / VB[2], H / VB[3]); off = [(W - VB[2] * scale) / 2, (H - VB[3] * scale) / 2];
+    trend();
+  }
+  function draw() {
+    const res = S.map(s => calc(s, st.e));
+    S.forEach((s, i) => { s.r = res[i]; s.el.style.fill = color(s.r); const h = s.r.kind === 'only' ? 'url(#h-only)' : s.r.kind === 'fell' ? 'url(#h-fell)' : 'none'; s.ink.setAttribute('fill', h); s.ink.setAttribute('stroke', s.r.kind === 'fell' ? '#8a939d' : 'none'); });
+    ring.setAttribute('d', st.s ? st.s.d : ''); $('span').textContent = lab(Q[st.e - 4 * st.y]) + ' to ' + lab(Q[st.e]);
+    const end = $('end'); end.min = 4 * st.y; end.max = last; end.value = st.e; end.setAttribute('aria-valuetext', $('span').textContent);
+    facts(); trend(); if (at) show(at);
+    const n = S.filter(s => reliant(s.r)).length;
+    $('chart-desc').textContent = `Map of the 50 states and DC, ${$('span').textContent}, ${st.g.toLowerCase()}. In ${n} of 51, all other jobs fell while care jobs grew. Care jobs fell or were flat in ${S.filter(s => s.r.kind === 'fell').length}. ` + `Highest share among states with job growth from both: ${(a => a ? a.n + ', ' + Math.round(100 * a.r.share) + '%' : 'none')(S.filter(s => s.r.kind === 'share').sort((a, b) => b.r.share - a.r.share)[0])}. Arrow keys move through the states.`;
+    if (!framed) { const p = new URLSearchParams(); if (st.g !== ALL) p.set('group', GROUPS.indexOf(st.g) + 1); if (st.y > 1) p.set('years', st.y); if (st.e !== last) p.set('end', Q[st.e]); if (st.s) p.set('state', st.s.n); history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p : '')); table(); }
+  }
+  const left = r => r.n < r.all && r.n ? `${r.all - r.n} of ${r.all} industries left out because BLS hides the count.` : '';
+  function facts() {
+    const f = $('facts');
+    if (!st.s) {
+      const n = S.filter(s => reliant(s.r)).length;
+      f.innerHTML = `<h2>${n} of 51 would have lost jobs without this growth</h2><p>In these states and DC, all other jobs combined fell, while ${st.g === ALL ? 'care jobs' : 'jobs in this group'} grew.</p><p class="mut">Select a state to see its numbers.</p>`;
+      if (!n) f.innerHTML = '<h2>0 of 51 would have lost jobs without this growth</h2><p>No state had care jobs growing while all other jobs fell.</p><p class="mut">Select a state to see its numbers.</p>';
+      return;
+    }
+    const r = st.s.r, w = st.g === ALL ? 'Care jobs' : 'Jobs in this group';
+    f.innerHTML = `<h2>${st.s.n}: ${head(r).replace(/^(Care|These|Over|Under|BLS)/, m => m === 'BLS' ? m : m.toLowerCase())}</h2>` + (r.n ? `<div class="sum"><span style="color:var(--d4-s1-text)">${w}</span><span>${signed(r.d)}</span><span style="color:var(--d4-s2-text)">All other jobs</span><span>${signed(r.o)}</span><span class="tot">All jobs</span><span class="tot">${signed(r.t)}</span></div>` : '') +
+      `<p class="mut">${left(r) || `${num(Math.round(r.now))} ${w.toLowerCase()} in ${lab(Q[st.e])}, ${(100 * r.now / st.s.t[st.e]).toFixed(1)}% of all jobs.`}</p>`;
+  }
+  function trend() {
+    const t = $('trend'), W = t.clientWidth || 300, H = t.clientHeight || 136; if (!W) return; t.innerHTML = ''; t.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const e0 = 4 * st.y, e2 = st.s ? Math.max(st.e, e0 + 11) : last, e1 = st.s ? e2 - 11 : e0, n = e2 - e1, L = 46, R = W - 8, T = 8, B = H - 22, x = e => L + (R - L) * (e - e1) / n, fs = 13;
+    const text = (X, Y, s, a) => { const o = el('text', { x: X, y: Y, 'text-anchor': a, class: 'd4-axis' }, t); o.style.fontSize = fs + 'px'; o.textContent = s; };
+    const yrs = st.y === 1 ? '1 year' : st.y + ' years';
+    const years = []; for (let e = e1; e <= e2; e++) if (Q[e][5] === '1') years.push(e); const every = Math.ceil(years.length / Math.max(2, Math.floor((R - L) / 58)));
+    years.reverse().forEach((e, i) => { if (i % every === 0 && x(e) < R - 14 && x(e) > L + 14) text(x(e), H - 5, Q[e].slice(0, 4), 'middle'); });
+    if (!st.s) {
+      const v = []; for (let e = e0; e <= last; e++) v.push([e, S.filter(s => reliant(calc(s, e))).length]);
+      const top = Math.max(10, Math.ceil(Math.max(...v.map(a => a[1])) / 10) * 10), y = a => B - (B - T) * a / top, w = Math.max(2, (R - L) / (n + 1) - 2), X = e => L + (R - L) * (e - e0) / (n + 1);
+      for (const a of [0, top / 2, top]) { el('line', { x1: L, x2: R, y1: y(a), y2: y(a), stroke: a ? 'var(--d4-grid)' : 'var(--d4-border-strong)' }, t); text(L - 6, y(a) + 4, a, 'end'); }
+      v.forEach(([e, a]) => el('rect', { x: X(e), y: y(a), width: w, height: B - y(a), style: `fill:var(--d4-s1);opacity:${e === st.e ? 1 : .38}` }, t));
+      $('tlegend').innerHTML = `<li style="color:var(--d4-s1-text)">States and DC where all other jobs fell <small>by last quarter of the window</small></li>`; t.setAttribute('aria-label', `Number of states where other jobs fell while care jobs grew, ${v.map(a => lab(Q[a[0]]) + ' ' + a[1]).slice(-4).join(', ')}.`);
+      return;
+    }
+    const v = []; for (let e = e1; e <= e2; e++) { const r = calc(st.s, e); v.push([e, r.n ? r.d : null, r.n ? r.o : null]); }
+    const vals = v.flatMap(a => [a[1], a[2]]).filter(a => a !== null).concat(0).sort((a, b) => a - b);
+    let lo = vals[0], hi = vals[vals.length - 1]; const raw = (hi - lo || 1) / 3, p = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].map(k => k * p).find(k => k >= raw); lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step || step;
+    const y = a => B - (B - T) * (a - lo) / (hi - lo), short = a => a === 0 ? '0' : (a < 0 ? '−' : '+') + (Math.abs(a) >= 1e6 ? +(Math.abs(a) / 1e6).toFixed(1) + 'M' : Math.abs(a) >= 1e3 ? +(Math.abs(a) / 1e3).toFixed(1) + 'K' : Math.abs(a));
+    for (let a = lo; a <= hi + step / 2; a += step) { el('line', { x1: L, x2: R, y1: y(a), y2: y(a), stroke: a ? 'var(--d4-grid)' : 'var(--d4-border-strong)' }, t); text(L - 6, y(a) + 4, short(Math.round(a)), 'end'); }
+    el('line', { x1: x(st.e), x2: x(st.e), y1: T, y2: B, style: 'stroke:var(--d4-text-muted)' }, t);
+    [[2, 's2'], [1, 's1']].forEach(([k, c]) => { let d = '', up = true; v.forEach(a => { if (a[k] === null) { up = true; return; } d += (up ? 'M' : 'L') + x(a[0]).toFixed(1) + ' ' + y(a[k]).toFixed(1); up = false; }); el('path', { d, fill: 'none', 'stroke-width': 2.5, 'stroke-linejoin': 'round', style: `stroke:var(--d4-${c})` }, t); const a = v[st.e - e1][k]; if (a !== null) el('circle', { cx: x(st.e), cy: y(a), r: 4, style: `fill:var(--d4-${c})` }, t); });
+    $('tlegend').innerHTML = `<li style="color:var(--d4-s1-text)">${st.g === ALL ? 'Care jobs' : 'Jobs in this group'}</li><li style="color:var(--d4-s2-text)">All other jobs <small>change over ${yrs}</small></li>`; t.setAttribute('aria-label', `${st.s.n}: change over ${yrs} in care jobs and in all other jobs, by quarter.`);
+  }
+  function show(s) {
+    at = s; const r = s.r, w = st.g === ALL ? 'care jobs' : 'jobs in this group';
+    tip.innerHTML = `<b>${s.n}</b><div class="big">${head(r)}</div>` + (r.n ? `<div><strong>${signed(r.d)}</strong> <span style="color:var(--d4-s1-text)">${w}</span></div><div><strong>${signed(r.o)}</strong> <span style="color:var(--d4-s2-text)">all other jobs</span></div><div><strong>${signed(r.t)}</strong> all jobs</div>` : '') + (left(r) ? `<div class="d4-note">${left(r)}</div>` : '');
+    tip.classList.add('on'); const W = box.clientWidth, H = box.clientHeight, a = tip.offsetWidth, h = tip.offsetHeight, X = off[0] + (s.x - VB[0]) * scale, Y = off[1] + (s.y - VB[1]) * scale, half = s.w * scale / 2;
+    let L = X + half + 10; if (L + a > W - 2) L = X - half - a - 10; if (L < 2) L = X > W / 2 ? 2 : W - a - 2;
+    tip.style.left = L + 'px'; tip.style.top = Math.max(2, Math.min(Y - h / 2, H - h - 2)) + 'px';
+  }
+  function hide() { at = null; tip.classList.remove('on'); }
+  function under(e) {
+    const direct = S.find(s => s.el === e.target); if (direct && !(e.pointerType !== 'mouse')) return direct;
+    const b = svg.getBoundingClientRect(), x = VB[0] + (e.clientX - b.left - off[0]) / scale, y = VB[1] + (e.clientY - b.top - off[1]) / scale;
+    const small = S.filter(s => s.w < 26).map(s => [Math.hypot(s.x - x, s.y - y) * scale, s]).sort((a, c) => a[0] - c[0])[0];   // small states get a larger target
+    return small && small[0] < (e.pointerType === 'mouse' ? 6 : 13) ? small[1] : direct || null;
+  }
+  const pick = s => { st.s = s; $('state').value = s ? s.n : ''; draw(); };
+  svg.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const s = under(e); s ? show(s) : hide(); });
+  svg.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hide(); });
+  svg.addEventListener('click', e => { const s = under(e); stop(); if (!s) { hide(); return; } pick(st.s === s ? null : s); if (e.pointerType !== 'mouse') hide(); });
+  svg.addEventListener('blur', hide);
+  svg.addEventListener('keydown', e => {
+    const i = S.indexOf(at || st.s), n = S.length, k = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i < 0 ? n - 1 : i - 1, ArrowUp: i < 0 ? n - 1 : i - 1, Home: 0, End: n - 1 }[e.key];
+    if (k === undefined) { if (e.key === 'Escape') { hide(); pick(null); } return; } e.preventDefault(); const s = S[Math.max(0, Math.min(n - 1, k))]; pick(s); show(s);
+  });
+
+  // controls
+  $('group').innerHTML = GROUPS.map((g, i) => `<option value="${i}">${g}</option>`).join(''); $('group').value = GROUPS.indexOf(st.g);
+  $('group').addEventListener('change', e => { stop(); st.g = GROUPS[+e.target.value]; draw(); });
+  const pickState = document.createElement('select'); pickState.className = 'd4-menu'; pickState.id = 'state'; pickState.setAttribute('aria-label', 'State'); pickState.innerHTML = '<option value="">Select a state</option>' + S.map(s => `<option>${s.n}</option>`).join('');
+  $('group').after(pickState); pickState.value = st.s ? st.s.n : ''; pickState.addEventListener('change', () => { stop(); pick(S.find(s => s.n === pickState.value) || null); });
+  document.querySelectorAll('input[name=years]').forEach(i => { i.checked = +i.value === st.y; i.addEventListener('change', () => { stop(); st.y = +i.value; st.e = Math.max(st.e, 4 * st.y); draw(); }); });
+  $('end').addEventListener('input', e => { stop(); st.e = +e.target.value; draw(); });
+  function stop() { clearInterval(timer); timer = 0; $('play').textContent = 'Play'; }
+  $('play').addEventListener('click', () => { if (timer) { stop(); return; } hide(); $('play').textContent = 'Pause'; if (st.e >= last) st.e = 4 * st.y; draw(); timer = setInterval(() => { if (st.e >= last) { stop(); return; } st.e++; draw(); }, 500); });
+
+  function table() { $('table').innerHTML = `<thead><tr><th>State</th><th>Care jobs</th><th>All other jobs</th><th>All jobs</th><th>Share of job growth</th></tr></thead><tbody>` + S.map(s => `<tr><td>${s.n}</td><td>${signed(s.r.d)}</td><td>${signed(s.r.o)}</td><td>${signed(s.r.t)}</td><td>${s.r.kind === 'share' ? (100 * s.r.share).toFixed(1) + '%' : { only: 'Care grew, state did not', over: 'Over 100%', fell: 'Care jobs fell', hidden: 'Hidden' }[s.r.kind]}</td></tr>`).join('') + '</tbody>'; }
+  $('through').textContent = lab(Q[last]);
+  const btn = $('notes-btn'), notes = $('notes');
+  function setNotes(open) { btn.setAttribute('aria-expanded', String(open)); notes.hidden = !open; if (open && framed) { notes.style.setProperty('--d4-notes-bottom', Math.ceil(wrap.getBoundingClientRect().bottom - $('footer').getBoundingClientRect().top + 4) + 'px'); notes.scrollTop = 0; } }
+  btn.addEventListener('click', () => { hide(); stop(); setNotes(notes.hidden); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !notes.hidden) { setNotes(false); btn.focus(); } });
+  draw(); fit(); let raf = 0; new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit); }).observe(framed ? box : wrap);
+})();
+</script>
+</body>
+</html>
